@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import * as store from '../lib/store.js';
+
+export default function Settings({ data, home, run, reload, saveSettings }) {
+  const { settings: s, lastBackup } = data;
+  const [pending, setPending] = useState(null);
+  const [note, setNote] = useState('');
+
+  const number = (key, label, min, max, unit) => {
+    const save = (e) => {
+      const n = Math.round(Number(e.target.value));
+      const v = e.target.value === '' || !Number.isFinite(n) ? s[key] : Math.min(max, Math.max(min, n));
+      e.target.value = v;
+      if (v !== s[key]) saveSettings({ [key]: v });
+    };
+    return <label className="setting">{label}<span><input type="number" min={min} max={max} defaultValue={s[key]} key={s[key]} onBlur={save} /> {unit}</span></label>;
+  };
+  const select = (key, label, options) => (
+    <label className="setting">{label}
+      <select value={s[key]} onChange={(e) => saveSettings({ [key]: options.find(([v]) => String(v) === e.target.value)[0] })}>
+        {options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+      </select>
+    </label>
+  );
+  const toggle = (key, label) => <label className="setting">{label}<input type="checkbox" checked={s[key]} onChange={(e) => saveSettings({ [key]: e.target.checked })} /></label>;
+
+  const backup = () => run(async () => {
+    const d = await store.exportBackup();
+    const now = new Date(), pad = (n) => String(n).padStart(2, '0');
+    const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const file = new File([JSON.stringify(d)], `背单词备份-${date}.json`, { type: 'application/json' });
+    // 手机上用系统的分享面板，可以直接存到“文件”或网盘；不支持时改为下载
+    const phone = window.matchMedia('(pointer: coarse)').matches;
+    if (phone && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); }
+      catch (e) { if (e.name === 'AbortError') return; throw new Error('没能打开分享面板，请再点一次备份'); }
+    } else {
+      const url = URL.createObjectURL(file);
+      Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    await store.setMeta('lastBackup', Date.now());
+    await reload();
+    setNote('备份文件已导出。放到网盘或 U 盘里更保险。');
+  });
+  const choose = (file) => file && run(async () => {
+    setNote(''); setPending(null);
+    let d;
+    try { d = JSON.parse(await file.text()); } catch { throw new Error('这个文件不是有效的备份'); }
+    setPending({ d, counts: store.checkBackup(d) });
+  });
+  const restore = () => run(async () => {
+    await store.restoreBackup(pending.d);
+    await reload();
+    setPending(null); setNote('已从备份恢复。');
+  });
+
+  return (
+    <main className="page">
+      <header className="bar"><button className="link" onClick={home}>返回</button><h1>设置</h1><span /></header>
+      <section>
+        <h2>每天学多少</h2>
+        {number('maxNew', '新词最多', 0, 500, '个')}
+        {number('maxReviews', '复习最多', 10, 2000, '个')}
+        {number('minutes', '时间大约', 5, 300, '分钟')}
+        {number('groupSize', '每组', 5, 50, '个')}
+        <p className="muted">复习多或时间不够时，会自动少学新词。</p>
+      </section>
+      <section>
+        <h2>怎么学</h2>
+        {select('retention', '记忆目标', [[0.85, '日常积累（85%）'], [0.9, '重点掌握（90%，复习更多）']])}
+        {select('order', '新词顺序', [['book', '按词书顺序'], ['random', '打乱']])}
+        {toggle('choices', '不认识时用四选一帮助学习')}
+        {toggle('autoSpeak', '自动朗读')}
+        {select('accent', '口音', [['en-US', '美式'], ['en-GB', '英式']])}
+      </section>
+      <section>
+        <h2>备份</h2>
+        <p>词书和学习记录只保存在这个浏览器里，清理浏览器数据会一起删掉。{lastBackup ? `上次备份：${new Date(lastBackup).toLocaleDateString('zh-CN')}。` : '还没有备份过。'}</p>
+        <div className="row wrap">
+          <button className="primary" onClick={backup}>下载备份</button>
+          <label className="file">从备份恢复
+            <input type="file" accept=".json,application/json" onChange={(e) => { choose(e.target.files[0]); e.target.value = ''; }} />
+          </label>
+        </div>
+        {pending && (
+          <div className="confirm" role="alert">
+            <p>备份里有 {pending.counts.books} 本词书、{pending.counts.cards} 个单词、{pending.counts.logs} 条学习记录。恢复会替换现在的全部数据，无法撤销。</p>
+            <div className="row">
+              <button className="danger" onClick={restore}>替换并恢复</button>
+              <button onClick={() => setPending(null)}>取消</button>
+            </div>
+          </div>
+        )}
+        {note && <p role="status">{note}</p>}
+      </section>
+      <p className="muted small-print">词典数据来自 ECDICT（MIT 许可）。复习间隔使用 FSRS-6。</p>
+    </main>
+  );
+}

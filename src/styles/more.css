@@ -1,0 +1,47 @@
+/* 「更多外观」在通用页面（导航、词书、导入、记录、设置、拼写、总结、弹窗）里的配色与细节 */
+[data-theme=plates] {
+  --bg: #fbf4e6; --card: #fffaf0; --panel: #fffaf0; --ink: #1d2742; --soft: #5f5f68; --accent: #22304f; --on: #fdf6e8; --line: #d9c9a9; --title: #1d2742; --ribbon: #c9482d; --font: Fraunces, "Songti SC", "STSong", "Noto Serif SC App", serif; --heading: var(--font);
+  --chart: #b23f27; --seg2: #6f8b6a; --seg3: #cf9a3c; --seg4: #e9dcc0; --radius: 6px; --button: 6px; --good: #456b40; --bad: #b23f27; --focus: #b23f27;
+}
+[data-theme=plates][data-night] { --bg: #1b2032; --card: #232a40; --panel: #232a40; --ink: #f1e6d0; --soft: #b6b0a6; --accent: #e9c98c; --on: #1b2032; --line: #39415a; --title: #f1e6d0; --ribbon: #ee8a6c; --chart: #ee8a6c; --seg2: #8fb088; --seg3: #d7a44e; --seg4: #39415a; --good: #9fc796; --bad: #f09b80; --focus: #ee8a6c; }
+[data-theme=plates] .libTop .A-jacket, [data-theme=plates] .libTop { width: auto; }
+[data-theme=plates] .minor { color: var(--bad); }
+
+[data-theme=wild] {
+  --bg: #0a1a24; --card: rgb(9 30 43 / .6); --panel: #10293a; --ink: #fff; --soft: #d3dfe7; --accent: #fff; --on: #0a1a24; --line: rgb(255 255 255 / .22); --title: #fff; --ribbon: #8fd0c4; --font: "Hanken App", var(--sans);
+  --chart: #a9dbe9; --seg2: #7fb7cf; --seg3: #eeb489; --seg4: rgb(255 255 255 / .2); --radius: 20px; --button: 27px; --good: #93e6c0; --bad: #ffb9ac; --focus: #fff;
+}
+[data-theme=wild] .top { border-color: transparent; } [data-theme=wild] .block { backdrop-filter: blur(18px); } [data-theme=wild] .mobileNav { background: rgb(7 24 36 / .5); backdrop-filter: blur(20px); } [data-theme=wild] .wideNav button, [data-theme=wild] .tools button { color: #fff; }
+[data-theme=wild] .libTop { width: 100%; padding: 0; } [data-theme=wild] .libBook { padding: 10px 10px 20px; gap: 18px; } [data-theme=wild] .libInfo { padding: 0 12px; } [data-theme=wild] .B-cover.large { width: 100%; aspect-ratio: 1.5; }
+
+[data-theme=blank] {
+  --bg: #fff; --card: #fff; --panel: #fff; --ink: #0c0c0d; --soft: #66666b; --accent: #0c0c0d; --on: #fff; --line: #e3e3e6; --title: #0c0c0d; --ribbon: #d63c08; --font: "Instrument App", var(--sans); --fill: #f2f2f3;
+  --chart: #d63c08; --seg2: #77777d; --seg3: #f08a5d; --seg4: #ebebed; --radius: 18px; --button: 16px; --good: #1c7a4d; --bad: #c8360a; --focus: #d63c08;
+}
+[data-theme=blank][data-night] { --bg: #000; --card: #000; --panel: #161618; --ink: #f6f6f7; --soft: #a1a1a8; --accent: #f6f6f7; --on: #000; --line: #2c2c30; --title: #f6f6f7; --ribbon: #ff7a45; --fill: #1b1b1d; --chart: #ff7a45; --seg2: #8d8d95; --seg3: #c8602f; --seg4: #2c2c30; --good: #74d6a4; --bad: #ff9065; --focus: #ff7a45; }
+[data-theme=blank] .block:not(.welcomeCard) { border-width: 1px 0 0; border-radius: 0; padding-inline: 0; } [data-theme=blank] .brand strong { letter-spacing: 0; } [data-theme=blank] .top { border-color: transparent; } [data-theme=blank] .subpage h1 { font-size: 40px; letter-spacing: -.02em; font-weight: 650; }
+[data-theme=blank] .wideNav .sel::after { background: var(--ribbon); } [data-theme=blank] .booktag { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+
+[data-theme=tide] {
+  --bg: #fbe3cb; --card: #f3dfba; --panel: #f7ead0; --ink: #0c3138; --soft: #46595a; --accent: #14696d; --on: #f7f2e4; --line: rgb(12 49 56 / .2); --title: #0c3138; --ribbon: #c63d1a; --font: "Bricolage App", var(--sans);
+  --chart: #14696d; --seg2: #4fa39c; --seg3: #e58a5f; --seg4: rgb(12 49 56 / .16); --radius: 22px; --button: 27px; --good: #146b52; --bad: #b23413; --focus: #c63d1a;
+}
+[data-theme=tide][data-night] { --bg: #141a3c; --card: #27304f; --panel: #27304f; --ink: #f2ead6; --soft: #b9bfd2; --accent: #7cc6d6; --on: #0b2233; --line: rgb(242 234 214 / .18); --title: #f2ead6; --ribbon: #f0744c; --chart: #7cc6d6; --seg2: #4d8fae; --seg3: #f0946f; --seg4: rgb(242 234 214 / .16); --good: #8fdcb9; --bad: #ff9d7d; --focus: #f0744c; }
+[data-theme=tide] .top { border-color: transparent; } [data-theme=tide] .subpage h1, [data-theme=tide] .heading h2, [data-theme=tide] .settingsPage h2 { font-weight: 780; }
+[data-theme=tide] .app.home .mobileNav { background: #0b4a53; border-color: rgb(247 242 228 / .2); } [data-theme=tide] .app.home .mobileNav button { color: rgb(247 242 228 / .8); } [data-theme=tide] .app.home .mobileNav .sel { color: #fff; } [data-theme=tide][data-night] .app.home .mobileNav { background: #0b2940; } [data-theme=tide] .mobileNav { background: var(--card); }
+[data-theme=tide] .ansBar, [data-theme=tide] .summary .acts { color: var(--ink); }
+
+/* 拼写和总结页：潮汐底部留一条海，按钮落在海面以上 */
+[data-theme=tide] .focusApp .D-back .D-sea { --y0: calc(100cqh - 58px); } [data-theme=tide] .focusApp .D-back { background: linear-gradient(var(--sky1), var(--sky2) 40cqh, #ecd6ae); } [data-theme=tide][data-night] .focusApp .D-back { background: linear-gradient(var(--sky1), #27304f 60cqh); }
+[data-theme=tide] .summary { padding-bottom: 90px; }
+
+/* 学习页里的工具按钮与四选一，跟随各自配色 */
+[data-family=more] .choices { margin: 0; max-width: none; gap: 9px; } [data-family=more] .option { min-height: 54px; padding: 10px 15px; border-radius: min(var(--radius), 16px); border-width: 1px; } [data-family=more] .choices { grid-template-columns: 1fr; } [data-family=more] .choices p { color: var(--ink); }
+[data-family=more] .option.rest { opacity: .72; } [data-theme=wild] .option { background: rgb(9 30 43 / .5); } [data-family=more] .extras { margin: 0; justify-items: start; max-width: none; } [data-family=more] .extras .minor { padding: 0; }
+[data-family=more] .toolset .ic { color: inherit; } [data-family=more] .mark.marked { color: var(--ribbon); } [data-theme=wild] .mark.marked { color: #fff; }
+.A, .B, .C, .D { letter-spacing: 0; } :where(.A, .B, .C, .D) :where(button) { color: inherit; white-space: normal; } .A button:not(:disabled):active, .B button:not(:disabled):active, .C button:not(:disabled):active, .D button:not(:disabled):active { transform: none; }
+@media (hover: hover) { .A button:not(:disabled):hover, .B button:not(:disabled):hover, .C button:not(:disabled):hover, .D button:not(:disabled):hover { opacity: 1; } }
+@container (max-width: 740px) { [data-theme=plates] .A-jacket.large { width: 92px; padding: 8px 8px 9px 15px; } [data-theme=plates] .A-jacket.large strong { font-size: 12.5px; } [data-theme=wild] .libBook { flex-direction: column; } [data-theme=wild] .B-cover.large { aspect-ratio: 2.5; } [data-theme=blank] .C-cover.large { width: 92px; padding: 12px; } [data-theme=blank] .C-cover.large strong { font-size: 16px; } [data-theme=tide] .D-bay.large { width: 92px; } [data-theme=tide] .D-bay.large strong { font-size: 14px; } }
+@container (min-width: 741px) { [data-theme=tide] .D-bay.large { width: 150px; } }
+[data-theme=blank] .libBook.selected { box-shadow: none; border-color: var(--ink); } [data-theme=blank] .libBook { padding-inline: 2px; }
+@container (max-width: 665px) { [data-theme=blank] .subpage h1 { font-size: 32px; } [data-theme=blank] .summary h1 { font-size: 26px; white-space: nowrap; } }

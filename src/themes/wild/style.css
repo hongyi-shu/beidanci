@@ -1,0 +1,86 @@
+/* 山野：颜色全部来自照片，界面只有白字和一块必要的磨砂 */
+@font-face { font-family: "Hanken App"; font-weight: 100 900; font-display: swap; src: url("../../assets/fonts/hanken.woff2") format("woff2"); }
+.B { --w: #fff; --w2: rgb(255 255 255 / .84); --hair: rgb(255 255 255 / .26); --deep: #0a1a24; --f: "Hanken App", var(--sans), sans-serif; color: var(--w); background: var(--deep); min-height: 100cqh; font: 400 16px/1.6 var(--f); }
+.B h1, .B h2 { font-weight: 400; text-wrap: balance; }
+.B :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 12px; }
+.B-home, .B-study { position: relative; height: 100cqh; overflow: hidden; display: flex; flex-direction: column; isolation: isolate; }
+.B-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.B-scene img { position: absolute; top: 0; left: 0; width: 100%; height: 150%; object-fit: cover; transition: transform 1.15s cubic-bezier(.22, .7, .16, 1); will-change: transform; }
+.B-scene.low img { transform: translateY(-33.333%); }
+.B-scene.home img { height: 100%; }
+.B-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(6 22 34 / .42), rgb(6 22 34 / .1) 42%, rgb(6 22 34 / .52)); }
+.B-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; background: linear-gradient(rgb(5 18 28 / .3), rgb(5 18 28 / .58) 34%, rgb(5 18 28 / .6) 78%, rgb(5 18 28 / .4)); transition: opacity .8s ease-out; }
+.B-scene.low::before { opacity: 1; }
+.B-credit { position: absolute; z-index: 2; right: 14px; bottom: 6px; font-size: 11px; color: rgb(255 255 255 / .72); }
+.B-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 60px; padding: max(8px, env(safe-area-inset-top)) 10px 8px; flex: none; }
+.B-bar > button { min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; justify-self: start; }
+.B-bar > :last-child { justify-self: end; }
+.B-bar h1 { font-size: 17px; font-weight: 600; }
+.B-link { min-height: 44px; padding: 0 12px !important; font-size: 14px; color: var(--w) !important; width: auto !important; }
+.B-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+.B-now { margin-top: auto; padding: 0 24px max(40px, env(safe-area-inset-bottom)); }
+.B-now h1 { font-size: 38px; line-height: 1.26; font-weight: 300; letter-spacing: -.005em; text-shadow: 0 2px 30px rgb(0 20 35 / .45); }
+.B-now p { margin: 10px 0 26px; color: var(--w2); }
+.B-go { display: flex; gap: 10px; }
+.B-go button { flex: 1; min-height: 58px; border-radius: 29px; font-size: 17px; font-weight: 600; border: 1px solid rgb(255 255 255 / .62); transition: scale .15s ease-out, background-color .2s; }
+.B-go button:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
+.B-go button:active, .B-seg button:active { scale: .97; }
+.B-go button:disabled { opacity: .55; }
+.B-go .main { background: #fff !important; color: var(--deep); border-color: #fff; }
+.B-go b { font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 3px; }
+.B-head { flex: none; text-align: center; padding: 11cqh 22px 0; }
+.B-head h1 { font-size: min(60px, calc((100cqi - 44px) / var(--len) * 1.86)); line-height: 1.12; font-weight: 340; letter-spacing: -.022em; text-shadow: 0 2px 34px rgb(0 20 35 / .5); }
+.B-say { display: inline-flex; gap: 9px; align-items: center; min-height: 44px; padding: 0 12px; color: var(--w2); }
+.B .ipa { font-size: 17px; }
+.B-body { flex: 1; min-height: 0; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding: 20px 28px 30px; display: grid; gap: 20px; align-content: start; width: 100%; max-width: 620px; margin: 0 auto; overscroll-behavior: contain; animation: B-in .6s .22s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes B-in { from { opacity: 0; transform: translateY(26px); } }
+.B-hint { text-align: center; font-size: 20px; font-weight: 400; line-height: 1.5; text-wrap: balance; text-shadow: 0 1px 20px rgb(0 20 35 / .6); }
+.B .senses { display: grid; gap: 12px; }
+.B .senses li { display: grid; grid-template-columns: 44px 1fr; }
+.B .pos { font-style: normal; color: var(--w2); font-size: 15px; line-height: 2.05; }
+.B .zh { font-size: 20px; font-weight: 500; line-height: 1.55; }
+.B .en { color: var(--w2); font-size: 15px; line-height: 1.5; }
+.B .ex { position: relative; padding: 18px 44px 0 0; border-top: 1px solid var(--hair); }
+.B .ex-en { font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.B .ex strong { background: none; color: #fff; font-weight: 700; }
+.B .ex-zh { color: var(--w2); font-size: 15px; margin-top: 4px; }
+.B-foot { flex: none; padding: 4px 20px max(30px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; width: 100%; max-width: 600px; margin: 0 auto; }
+.B-seg { display: flex; width: 100%; min-height: 60px; }
+.B-seg:not(:empty) { border-radius: 30px; overflow: hidden; background: rgb(9 28 40 / .46); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+.B-seg button { flex: 1; font-weight: 600; min-height: 60px; transition: background-color .18s, scale .15s ease-out; }
+.B-seg button + button { border-left: 1px solid rgb(255 255 255 / .18); }
+.B-seg button:hover { background: rgb(255 255 255 / .14); }
+.B-seg button.main:only-child { background: #fff; color: var(--deep); }
+@keyframes B-up { from { transform: translateY(60px); opacity: 0; } }
+@container (min-width: 860px) {
+  .B-now { padding: 0 64px 64px; }
+  .B-now h1 { font-size: 68px; line-height: 1.18; }
+  .B-go { width: 420px; }
+  .B-bar { padding: 18px 40px; }
+  .B-head { padding-top: 10cqh; }
+  .B-head h1 { font-size: min(104px, calc(1080px / var(--len) * 1.4)); font-weight: 300; }
+  .B .ipa { font-size: 20px; }
+  .B-body { padding-top: 24px; }
+  .B-foot { max-width: 520px; }
+  .B-credit { right: 24px; bottom: 12px; font-size: 12px; }
+  @keyframes B-side { from { transform: translateX(60px); opacity: 0; } }
+}
+.B .multi { font-size: 42px !important; }
+@container (min-width: 860px) {
+  .B .multi { font-size: 78px !important; }
+}
+@media (max-height: 700px) {
+  .B-head { padding-top: 14px; }
+  .B-body { padding-top: 10px; }
+}
+/* 放进正式应用后的衔接 */
+.B .ipa { font-family: "Charis App", "Segoe UI", sans-serif; }
+.B-back { position: absolute; inset: 0; z-index: -1; min-height: 0; } .B.B-home { height: 100%; min-height: 440px; background: none; }
+.B-scene::after { background: linear-gradient(rgb(6 22 34 / .62), rgb(6 22 34 / .42) 46%, rgb(6 22 34 / .5)); } .B-scene.home::after { background: linear-gradient(rgb(6 22 34 / .42), rgb(6 22 34 / .08) 42%, rgb(6 22 34 / .62)); } [data-night] .B-scene::after { background: linear-gradient(rgb(6 22 34 / .3), rgb(6 22 34 / .1) 42%, rgb(6 22 34 / .5)); }
+.B-scene.dim::before { opacity: 1; background: rgb(7 24 36 / .78); } .B-back .B-credit { bottom: auto; top: calc(env(safe-area-inset-top) + 62px); right: 18px; } .B-scene.dim .B-credit, .B-back .low .B-credit { display: none; }
+.B-home h1 { text-align: left; } .B-now p { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 8px 0 20px; } .B-now p button { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.B-now { padding-bottom: 22px; } .B .reminder { justify-content: flex-start; text-align: left; margin-top: 14px; color: #fff; font-size: 13.5px; }
+.B .senses .nopos { grid-template-columns: 1fr; } .B .ex { padding-right: 0; }
+.B-count { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; display: grid; justify-items: center; gap: 6px; } .B-count span { width: 104px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff calc(var(--r) * 100%), rgb(255 255 255 / .34) 0); }
+.B-cover { position: relative; display: block; width: 92px; aspect-ratio: .8; overflow: hidden; border-radius: 12px; } .B-cover img { width: 100%; height: 100%; object-fit: cover; } .B-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(5 20 30 / .74)); } .B-cover strong { position: absolute; z-index: 1; left: 10px; right: 8px; bottom: 8px; color: #fff; font-size: 13px; font-weight: 500; text-align: left; white-space: normal; line-height: 1.35; } .B-cover.large strong { font-size: 24px; font-weight: 400; left: 18px; bottom: 14px; }
+@container (min-width: 860px) { .B-now { padding: 0 max(40px, calc((100% - 1080px) / 2)) 48px; } .B-back .B-credit { top: auto; bottom: 14px; } .B-go { width: 420px; } }

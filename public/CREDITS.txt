@@ -1,0 +1,5 @@
+词典：ECDICT，MIT（见 dict/LICENSE-ECDICT.txt）
+字体：Fraunces（见 LICENSE-Fraunces.txt）、Noto Serif SC、Instrument Sans、Hanken Grotesk、Bricolage Grotesque、Charis SIL，均为 SIL Open Font License 1.1，部分经过字符裁剪
+「画页」外观的插画与单词插图：Word Atlas contributors（词光，https://github.com/designfuchen/word-atlas），CC BY 4.0（https://creativecommons.org/licenses/by/4.0/），缩小并重新压缩
+「山野」外观的照片：Unsplash，摄影 Jasper van der Meij、Rob Bye、Luca Zanon、kazuend、Blake Richard Verdoorn、Marcelo Quinan、Daniel Roe、Tanvi Malik、Andrew Ridley
+图标：部分为 Phosphor Icons，MIT

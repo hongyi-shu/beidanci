@@ -8,6 +8,7 @@ export const BACKUP_VERSION = 1;
 export const DEFAULT_SETTINGS = {
   maxNew: 20, maxReviews: 120, minutes: 40, retention: 0.85, groupSize: 10,
   order: 'book', choices: true, autoSpeak: true, accent: 'en-US', activeBook: null,
+  theme: 'british', night: false,
 };
 let dbPromise;
 export const db = () => (dbPromise ??= openDB('beidanci', 1, {
@@ -29,10 +30,10 @@ export const studyDay = (date = new Date()) =>
 
 export async function loadAll() {
   const d = await db();
-  const [books, cards, settings, session, lastBackup] = await Promise.all([
-    d.getAll('books'), d.getAll('cards'), d.get('meta', 'settings'), d.get('meta', 'session'), d.get('meta', 'lastBackup'),
+  const [books, cards, settings, session, lastBackup, favorites] = await Promise.all([
+    d.getAll('books'), d.getAll('cards'), d.get('meta', 'settings'), d.get('meta', 'session'), d.get('meta', 'lastBackup'), d.get('meta', 'favorites'),
   ]);
-  return { books, cards: new Map(cards.map((c) => [c.id, c])), settings: { ...DEFAULT_SETTINGS, ...settings }, session: session ?? null, lastBackup: lastBackup ?? null };
+  return { books, cards: new Map(cards.map((c) => [c.id, c])), settings: { ...DEFAULT_SETTINGS, ...settings }, session: session ?? null, lastBackup: lastBackup ?? null, favorites: (favorites ?? []).filter((id) => cards.some((c) => c.id === id)) };
 }
 export const setMeta = async (key, value) => (await db()).put('meta', value, key);
 export const recentLogs = async (fromDay) => (await db()).getAllFromIndex('logs', 'day', IDBKeyRange.lowerBound(fromDay));
@@ -100,11 +101,11 @@ export async function deleteBook(id) {
 
 export async function exportBackup() {
   const tx = (await db()).transaction(STORES);
-  const [books, cards, logs, settings, session] = await Promise.all([
+  const [books, cards, logs, settings, session, favorites] = await Promise.all([
     tx.objectStore('books').getAll(), tx.objectStore('cards').getAll(), tx.objectStore('logs').getAll(),
-    tx.objectStore('meta').get('settings'), tx.objectStore('meta').get('session'),
+    tx.objectStore('meta').get('settings'), tx.objectStore('meta').get('session'), tx.objectStore('meta').get('favorites'),
   ]);
-  return { app: 'beidanci', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), counts: { books: books.length, cards: cards.length, logs: logs.length }, books, cards, logs, settings: settings ?? null, session: session ?? null };
+  return { app: 'beidanci', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), counts: { books: books.length, cards: cards.length, logs: logs.length }, books, cards, logs, settings: settings ?? null, session: session ?? null, favorites: favorites ?? [] };
 }
 
 /** 校验不通过就抛错，不会动现有数据 */
@@ -120,6 +121,7 @@ export function checkBackup(data) {
   if (!data.cards.every(cardOk)) throw new Error('备份里有损坏的单词记录');
   if (!data.books.every((b) => typeof b.id === 'string' && typeof b.name === 'string' && Array.isArray(b.cardIds) && b.cardIds.every((i) => ids.has(i)))) throw new Error('备份里有损坏的词书');
   if (!data.logs.every((l) => typeof l.id === 'string' && Number.isInteger(l.day))) throw new Error('备份里有损坏的学习记录');
+  if (data.favorites !== undefined && !Array.isArray(data.favorites)) throw new Error('备份里的收藏已损坏'); // 旧备份没有这一项
   return data.counts;
 }
 export async function restoreBackup(data) {
@@ -129,6 +131,7 @@ export async function restoreBackup(data) {
   for (const s of ['books', 'cards', 'logs']) for (const x of data[s]) tx.objectStore(s).put(x);
   if (data.settings) tx.objectStore('meta').put(data.settings, 'settings');
   tx.objectStore('meta').put(Date.parse(data.exportedAt) || Date.now(), 'lastBackup');
+  if (data.favorites?.length) tx.objectStore('meta').put(data.favorites, 'favorites');
   if (data.session) tx.objectStore('meta').put(data.session, 'session');
   await tx.done;
 }

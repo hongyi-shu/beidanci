@@ -1,0 +1,98 @@
+/* 留白：纯白、纯黑、一个橙色信号。层级全靠字号、字重和距离 */
+@font-face { font-family: "Instrument App"; font-weight: 400 700; font-display: swap; src: url("../../assets/fonts/instrument.woff2") format("woff2"); }
+.C { --bg: #fff; --fill: #f2f2f3; --ink: #0c0c0d; --soft: #66666b; --line: #e3e3e6; --sig: #d63c08; --sig-soft: #ffeae1; --btn: #0c0c0d; --on: #fff; --f: "Instrument App", var(--sans), sans-serif; background: var(--bg); color: var(--ink); min-height: 100cqh; font: 400 16px/1.6 var(--f); }
+[data-night] .C { --bg: #000; --fill: #1b1b1d; --ink: #f6f6f7; --soft: #a1a1a8; --line: #2c2c30; --sig: #ff7a45; --sig-soft: #3a1a0c; --btn: #f6f6f7; --on: #000; }
+.C :focus-visible { outline: 3px solid var(--sig); outline-offset: 3px; border-radius: 10px; }
+.C-home, .C-study { min-height: 100cqh; display: flex; flex-direction: column; }
+.C-study { height: 100cqh; }
+.C-bar { display: flex; justify-content: space-between; align-items: center; min-height: 60px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; flex: none; }
+.C-say-it { padding: 9cqh 24px 0; }
+.C-say-it p:first-child { font-size: 42px; line-height: 1.32; font-weight: 600; letter-spacing: -.02em; text-wrap: pretty; }
+.C-say-it button { font: inherit; letter-spacing: inherit; color: var(--sig); margin: 0 .1em 0 .06em; white-space: nowrap; background: linear-gradient(var(--sig), var(--sig)) 0 94% / 100% 3px no-repeat; transition: background-color .15s; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.C-say-it button:hover { background-color: var(--sig-soft); }
+.C-say-it p span { white-space: nowrap; }
+.C-min { color: var(--soft); font-size: 17px; margin-top: 14px; }
+.C-week { margin-top: auto; padding: 30px 24px 26px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.C-week div { display: grid; justify-items: start; gap: 5px; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.C-week b { font-weight: 500; font-size: 14px; }
+.C-week i { width: 100%; background: var(--line); border-radius: 2px; }
+.C-week .now { color: var(--ink); }
+.C-week .now i { background: var(--sig); }
+.C-week .now b { font-weight: 700; }
+.C-foot { padding: 8px 20px max(26px, env(safe-area-inset-bottom)); flex: none; display: grid; gap: 6px; width: 100%; }
+.C-start { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 18px; background: var(--btn); color: var(--on); font-size: 17px; font-weight: 600; transition: scale .15s ease-out; }
+.C-start:active { scale: .98; }
+.C-start:disabled { opacity: .35; }
+.C-start svg { transition: translate .25s cubic-bezier(.2, 0, 0, 1); }
+.C-start:hover svg { translate: 4px 0; }
+.C-line { position: sticky; top: 0; height: 3px; background: var(--fill); z-index: 2; flex: none; }
+.C-line i { display: block; height: 100%; background: var(--sig); transform-origin: 0 50%; transition: scale .5s cubic-bezier(.2, 0, 0, 1); }
+.C-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.C-head { flex: none; padding: 10cqh 24px 0; }
+.C-head[data-enter] { animation: C-in .32s cubic-bezier(.2, 0, 0, 1); }
+@keyframes C-in { from { opacity: 0; filter: blur(5px); } }
+.C-head h1 { font-size: min(72px, calc((100cqi - 48px) / var(--len) * 1.8)); line-height: 1.04; font-weight: 640; letter-spacing: -.045em; }
+.C-say { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--soft); margin-top: 6px; }
+.C-say:hover { color: var(--ink); }
+.C .ipa { font-size: 18px; }
+.C-body { flex: 1; min-height: 0; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding: 14px 24px 30px; display: grid; gap: 22px; align-content: start; overscroll-behavior: contain; animation: C-rise .36s cubic-bezier(.2, 0, 0, 1) backwards; }
+@keyframes C-rise { from { opacity: 0; translate: 0 12px; filter: blur(4px); } }
+.C-body:focus-visible { outline-offset: -4px; }
+.C-hint { font-size: 22px; line-height: 1.45; letter-spacing: -.01em; }
+.C .senses { display: grid; gap: 14px; }
+.C .senses li { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.C .pos { font-style: normal; color: var(--soft); font-size: 16px; line-height: 2.05; min-width: 30px; }
+.C .zh { font-size: 22px; font-weight: 600; line-height: 1.5; letter-spacing: -.005em; }
+.C .en { color: var(--soft); line-height: 1.5; font-size: 15.5px; }
+.C .ex { position: relative; background: var(--fill); border-radius: 18px; padding: 18px 56px 18px 20px; }
+.C .ex-en { font-size: 18px; line-height: 1.48; letter-spacing: -.008em; text-wrap: pretty; }
+.C .ex strong { background: none; color: var(--sig); font-weight: 600; }
+.C .ex-zh { color: var(--soft); font-size: 15px; margin-top: 5px; }
+.C-aside { min-height: 44px; text-align: center; }
+.C-aside button { min-height: 44px; padding: 0 12px; color: var(--soft); font-size: 14.5px; }
+.C-aside button:hover { color: var(--ink); }
+.C-acts { display: flex; height: 60px; width: 100%; }
+.C-acts button { flex: 1 1 0; min-width: 0; margin: 0 4px; border-radius: 18px; background: var(--fill); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; overflow: hidden; transition: flex-grow .38s cubic-bezier(.2, 0, 0, 1), margin .38s cubic-bezier(.2, 0, 0, 1), opacity .2s, background-color .2s, scale .15s ease-out; }
+.C-acts button:active { scale: .97; }
+.C-acts button:hover { background: var(--line); }
+.C-acts .main { background: var(--btn) !important; color: var(--on); }
+.C-acts .gone { flex-grow: 0; margin: 0; opacity: 0; }
+.C-acts.n0 { visibility: hidden; }
+.C-acts span { animation: C-fade .26s .08s backwards; }
+@keyframes C-fade { from { opacity: 0; filter: blur(3px); } }
+.C kbd { display: none; font: 500 12px/1 var(--f); padding: 5px 7px; border-radius: 6px; box-shadow: inset 0 0 0 1px currentColor; opacity: .62; }
+@container (min-width: 860px) {
+  .C-bar { padding: 20px 40px; }
+  .C-home { display: grid; grid-template: auto 1fr auto / 1fr 340px; }
+  .C-home .C-bar { grid-column: 1 / -1; }
+  .C-say-it { padding: 9cqh 72px 0; }
+  .C-home .C-say-it { grid-column: 1 / -1; max-width: 1080px; }
+  .C-say-it p:first-child { font-size: 84px; line-height: 1.2; letter-spacing: -.035em; }
+  .C-say-it button { background-size: 100% 5px; }
+  .C-min { font-size: 20px; margin-top: 22px; }
+  .C-week { padding: 0 40px 52px 72px; max-width: 760px; width: 100%; }
+  .C-week div { font-size: 13px; }
+  .C-home .C-foot { align-self: end; padding: 0 72px 52px 0; }
+  .C-head { padding-top: 15cqh; text-align: center; }
+  .C-head h1 { font-size: min(124px, calc(1040px / var(--len) * 1.7)); }
+  .C .ipa { font-size: 21px; }
+  .C-body { width: 640px; margin: 0 auto; padding: 18px 4px; }
+  .C-hint { text-align: center; }
+  .C-study .C-foot { width: 640px; margin: 0 auto; padding-bottom: 44px; }
+  .C kbd { display: inline-block; }
+}
+.C .multi { font-size: 46px !important; }
+@container (min-width: 860px) {
+  .C .multi { font-size: 84px !important; }
+}
+@media (max-height: 700px) {
+  .C-head { padding-top: 12px; }
+  .C-say-it { padding-top: 20px; }
+  .C-aside { min-height: 40px; }
+}
+/* 放进正式应用后的衔接 */
+.C .ipa { font-family: "Charis App", "Segoe UI", sans-serif; }
+.C.C-home { min-height: 100%; } .C-say-it { padding-top: 5cqh; } .C-min { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; } .C-min button { color: var(--ink); font-size: 17px; letter-spacing: 0; margin: 0; min-height: 44px; background: none; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.C .senses .nopos { grid-template-columns: 1fr; } .C .ex { padding-right: 20px; } .C-home .C-foot { padding-bottom: 16px; }
+.C-cover { display: flex; flex-direction: column; justify-content: space-between; width: 92px; aspect-ratio: .76; padding: 11px; border-radius: 12px; background: var(--fill, #f2f2f3); color: var(--ink); text-align: left; } .C-cover strong { font-size: 16px; line-height: 1.25; letter-spacing: -.02em; white-space: normal; font-weight: 650; } .C-cover i { font-style: normal; font-size: 13px; color: var(--soft); } .C-cover.large { width: 150px; padding: 18px; border-radius: 18px; } .C-cover.large strong { font-size: 25px; } .libBook.selected .C-cover { background: var(--ink); color: var(--bg); } .libBook.selected .C-cover i { color: inherit; opacity: .7; }
+@container (min-width: 860px) { .C-home { grid-template: 1fr auto / 1fr 340px !important; width: min(100%, 1240px); margin: 0 auto; } .C-say-it { padding-top: 7cqh; } .C-say-it p:first-child { font-size: 72px; } .C-home .C-foot { padding-bottom: 46px; } }

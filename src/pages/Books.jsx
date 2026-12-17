@@ -1,94 +1,62 @@
 import { useState } from 'react';
 import * as store from '../lib/store.js';
-import Editor from './Editor.jsx';
-import { levelName, levels, MemoryBand } from './Home.jsx';
-import { isDifficult } from '../scheduler/memory.js';
+import { Band, bookInfo, Cover } from '../components/Books.jsx';
+import Icon from '../components/Icon.jsx';
+import Sheet from '../components/Sheet.jsx';
 
-export default function Books({ data, go, home, run, reload, saveSettings, saveCard }) {
+export default function Books({ data, go, run, reload, saveSettings }) {
   const { books, cards, settings } = data;
   const active = (books.find((b) => b.id === settings.activeBook) ?? books[0])?.id;
-  const [open, setOpen] = useState(null);
-  const [renaming, setRenaming] = useState(null);
-  const [deleting, setDeleting] = useState(null);
-
-  const opened = books.find((b) => b.id === open);
-  if (opened) return <WordList book={opened} cards={cards} saveCard={saveCard} back={() => setOpen(null)} />;
-
-  const rename = (b) => (e) => {
+  const [dialog, setDialog] = useState(null); // { kind: 'rename' | 'delete', book, name }
+  const close = () => setDialog(null);
+  const rename = (e) => {
     e.preventDefault();
-    run(async () => { await store.renameBook(b, renaming.name.trim()); await reload(); setRenaming(null); });
+    run(async () => { await store.renameBook(dialog.book, dialog.name.trim()); await reload(); close(); });
   };
-  const remove = (b) => run(async () => { await store.deleteBook(b.id); await reload(); setDeleting(null); });
+  const remove = () => run(async () => { await store.deleteBook(dialog.book.id); await reload(); close(); });
 
   return (
-    <main className="page">
-      <header className="bar">
-        <button className="link" onClick={home}>返回</button><h1>词书</h1>
-        <button className="primary" onClick={() => go('import')}>导入</button>
-      </header>
-      {!books.length && <p className="muted">还没有词书。点右上角“导入”添加。</p>}
-      <ul className="books">
-        {books.map((b) => {
-          const own = b.cardIds.map((id) => cards.get(id)).filter(Boolean);
+    <div className="max subpage booksPage">
+      <div className="subTitle flex"><h1>我的词书</h1><button type="button" className="btn primary compact" onClick={() => go('import')}><Icon name="plus" size={18} />导入词书</button></div>
+      {!books.length && <div className="empty"><Icon name="shelf" size={32} /><h3>还没有词书</h3><p>点右上角“导入词书”，把你的单词放进来</p></div>}
+      <div className="booksGrid">
+        {books.map((b, i) => {
+          const info = bookInfo(b, cards), on = b.id === active;
           return (
-            <li key={b.id}>
-              {renaming?.id === b.id ? (
-                <form className="row" onSubmit={rename(b)}>
-                  <input autoFocus aria-label="词书名称" value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
-                  <button className="primary nowrap" disabled={!renaming.name.trim()}>保存</button>
-                  <button type="button" className="nowrap" onClick={() => setRenaming(null)}>取消</button>
-                </form>
-              ) : <h2>{b.name}{b.id === active && <em>正在学</em>}</h2>}
-              <p className="muted">{own.length} 词，已学 {own.length - levels(own).unseen}</p>
-              <MemoryBand cards={own} />
-              {deleting === b.id ? (
-                <div className="confirm" role="alert">
-                  <p>删除“{b.name}”？只属于这本书的单词和它们的学习进度会一起删除，无法恢复。</p>
-                  <div className="row">
-                    <button className="danger" onClick={() => remove(b)}>删除词书</button>
-                    <button onClick={() => setDeleting(null)}>保留</button>
-                  </div>
+            <article key={b.id} className={`libBook block ${on ? 'selected' : ''}`} style={{ '--ratio': info.ratio }}>
+              <button type="button" className="libTop" onClick={() => go('words', { bookId: b.id })} aria-label={`查看“${b.name}”的单词`}><Cover book={b} index={i} large /></button>
+              <div className="libInfo">
+                <div className="flex"><h2 title={b.name}>{b.name}</h2>{on && <span className="booktag">在学</span>}</div>
+                <p>已学 {info.seen} / {info.total} 词</p>
+                <Band counts={info.levels} legend={false} />
+                <div className="acts">
+                  <button type="button" className="btn compact secondary" onClick={() => go('words', { bookId: b.id })}>查看单词</button>
+                  <button type="button" className="btn compact primary" onClick={() => { if (!on) saveSettings({ activeBook: b.id }); go('home'); }}>{on ? '回到今日' : '学这本'}</button>
                 </div>
-              ) : (
-                <div className="row wrap">
-                  {b.id !== active && <button className="primary" onClick={() => saveSettings({ activeBook: b.id })}>学这本</button>}
-                  <button onClick={() => setOpen(b.id)}>查看单词</button>
-                  <button onClick={() => go('import', { bookId: b.id })}>添加单词</button>
-                  <button onClick={() => setRenaming({ id: b.id, name: b.name })}>改名</button>
-                  <button onClick={() => setDeleting(b.id)}>删除</button>
+                <div className="bookMore">
+                  <button type="button" className="minor" onClick={() => go('import', { bookId: b.id })}>添加单词</button>
+                  <button type="button" className="minor" onClick={() => setDialog({ kind: 'rename', book: b, name: b.name })}>改名</button>
+                  <button type="button" className="minor" onClick={() => setDialog({ kind: 'delete', book: b })}>删除</button>
                 </div>
-              )}
-            </li>
+              </div>
+            </article>
           );
         })}
-      </ul>
-    </main>
-  );
-}
-
-function WordList({ book, cards, saveCard, back }) {
-  const [q, setQ] = useState('');
-  const [limit, setLimit] = useState(100);
-  const [editing, setEditing] = useState(null);
-  const needle = q.trim().toLowerCase();
-  const list = book.cardIds.map((id) => cards.get(id))
-    .filter((c) => c && (!needle || c.word.toLowerCase().includes(needle) || c.meaning.includes(needle)));
-  return (
-    <main className="page">
-      <header className="bar"><button className="link" onClick={back}>返回</button><h1>{book.name}</h1><span /></header>
-      <input type="search" placeholder="查找单词或释义" aria-label="查找" value={q} onChange={(e) => { setQ(e.target.value); setLimit(100); }} />
-      <ul className="words">
-        {list.slice(0, limit).map((c) => (
-          <li key={c.id}>
-            <button onClick={() => setEditing(c)}>
-              <b>{c.word}</b><span>{c.meaning.split('\n')[0]}</span><small>{isDifficult(c) ? '难词' : levelName(c)}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {!list.length && <p className="muted">没有找到匹配的单词。</p>}
-      {list.length > limit && <button onClick={() => setLimit(limit + 200)}>再显示一些（还有 {list.length - limit} 个）</button>}
-      {editing && <Editor card={editing} onSave={saveCard} onClose={() => setEditing(null)} />}
-    </main>
+      </div>
+      {dialog?.kind === 'rename' && (
+        <Sheet title="词书名称" onClose={close}>
+          <form onSubmit={rename}>
+            <label className="lineInput">名称<input maxLength={40} value={dialog.name} onChange={(e) => setDialog({ ...dialog, name: e.target.value })} /></label>
+            <div className="acts"><button type="button" className="btn secondary" onClick={close}>取消</button><button className="btn primary" disabled={!dialog.name.trim()}>保存</button></div>
+          </form>
+        </Sheet>
+      )}
+      {dialog?.kind === 'delete' && (
+        <Sheet title={`删除“${dialog.book.name}”？`} onClose={close}>
+          <p className="quiet">只属于这本书的单词和它们的学习进度会一起删除，无法恢复。</p>
+          <div className="acts"><button type="button" className="btn secondary" onClick={close}>保留</button><button type="button" className="btn danger" onClick={remove}>删除词书</button></div>
+        </Sheet>
+      )}
+    </div>
   );
 }

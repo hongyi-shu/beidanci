@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as store from '../lib/store.js';
+import Sheet from '../components/Sheet.jsx';
+import { ThemeGrid } from '../themes/Picker.jsx';
 
-export default function Settings({ data, home, run, reload, saveSettings }) {
+export default function Settings({ data, run, reload, saveSettings, at }) {
   const { settings: s, lastBackup } = data;
   const [pending, setPending] = useState(null);
   const [note, setNote] = useState('');
+  const backupRef = useRef(null);
+  useEffect(() => { if (at === 'backup') backupRef.current.scrollIntoView(); }, [at]);
 
   const number = (key, label, min, max, unit) => {
     const save = (e) => {
@@ -13,16 +17,18 @@ export default function Settings({ data, home, run, reload, saveSettings }) {
       e.target.value = v;
       if (v !== s[key]) saveSettings({ [key]: v });
     };
-    return <label className="setting">{label}<span><input type="number" min={min} max={max} defaultValue={s[key]} key={s[key]} onBlur={save} /> {unit}</span></label>;
+    return <label className="optionLine">{label}<span className="numberBox"><input type="number" inputMode="numeric" min={min} max={max} defaultValue={s[key]} key={s[key]} onBlur={save} />{unit}</span></label>;
   };
   const select = (key, label, options) => (
-    <label className="setting">{label}
+    <label className="optionLine">{label}
       <select value={s[key]} onChange={(e) => saveSettings({ [key]: options.find(([v]) => String(v) === e.target.value)[0] })}>
         {options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
       </select>
     </label>
   );
-  const toggle = (key, label) => <label className="setting">{label}<input type="checkbox" checked={s[key]} onChange={(e) => saveSettings({ [key]: e.target.checked })} /></label>;
+  const toggle = (key, label) => (
+    <button type="button" role="switch" aria-checked={s[key]} className="optionLine" onClick={() => saveSettings({ [key]: !s[key] })}><span>{label}</span><i className={`toggle ${s[key] ? 'on' : ''}`} /></button>
+  );
 
   const backup = () => run(async () => {
     const d = await store.exportBackup();
@@ -44,7 +50,7 @@ export default function Settings({ data, home, run, reload, saveSettings }) {
     setNote('备份文件已导出。放到网盘或 U 盘里更保险。');
   });
   const choose = (file) => file && run(async () => {
-    setNote(''); setPending(null);
+    setNote('');
     let d;
     try { d = JSON.parse(await file.text()); } catch { throw new Error('这个文件不是有效的备份'); }
     setPending({ d, counts: store.checkBackup(d) });
@@ -56,45 +62,34 @@ export default function Settings({ data, home, run, reload, saveSettings }) {
   });
 
   return (
-    <main className="page">
-      <header className="bar"><button className="link" onClick={home}>返回</button><h1>设置</h1><span /></header>
-      <section>
-        <h2>每天学多少</h2>
-        {number('maxNew', '新词最多', 0, 500, '个')}
-        {number('maxReviews', '复习最多', 10, 2000, '个')}
-        {number('minutes', '时间大约', 5, 300, '分钟')}
-        {number('groupSize', '每组', 5, 50, '个')}
-        <p className="muted">复习多或时间不够时，会自动少学新词。</p>
+    <div className="subpage listpage settingsPage">
+      <div className="flex subTitle"><h1>设置</h1></div>
+      <section className="block"><h2>外观</h2><ThemeGrid /></section>
+      <section className="block"><h2>每天学多少</h2>
+        {number('maxNew', '新词最多', 0, 500, '个')}{number('maxReviews', '复习最多', 10, 2000, '个')}{number('minutes', '时间大约', 5, 300, '分钟')}{number('groupSize', '每组', 5, 50, '个')}
+        <p className="quiet">复习多或时间不够时，会自动少学新词。</p>
       </section>
-      <section>
-        <h2>怎么学</h2>
-        {select('retention', '记忆目标', [[0.85, '日常积累（85%）'], [0.9, '重点掌握（90%，复习更多）']])}
+      <section className="block"><h2>怎么学</h2>
+        {select('retention', '记忆目标', [[0.85, '日常积累（85%）'], [0.9, '重点掌握（90%）']])}
         {select('order', '新词顺序', [['book', '按词书顺序'], ['random', '打乱']])}
-        {toggle('choices', '不认识时用四选一帮助学习')}
-        {toggle('autoSpeak', '自动朗读')}
+        {toggle('choices', '不认识时用四选一帮助学习')}{toggle('autoSpeak', '自动朗读')}
         {select('accent', '口音', [['en-US', '美式'], ['en-GB', '英式']])}
       </section>
-      <section>
-        <h2>备份</h2>
-        <p>词书和学习记录只保存在这个浏览器里，清理浏览器数据会一起删掉。{lastBackup ? `上次备份：${new Date(lastBackup).toLocaleDateString('zh-CN')}。` : '还没有备份过。'}</p>
-        <div className="row wrap">
-          <button className="primary" onClick={backup}>下载备份</button>
-          <label className="file">从备份恢复
-            <input type="file" accept=".json,application/json" onChange={(e) => { choose(e.target.files[0]); e.target.value = ''; }} />
-          </label>
+      <section className="block" ref={backupRef}><h2>备份</h2>
+        <p className="quiet">词书和学习记录只保存在这台设备的浏览器里，清理浏览器数据会一起删掉。{lastBackup ? `上次备份：${new Date(lastBackup).toLocaleDateString('zh-CN')}。` : '还没有备份过。'}</p>
+        <div className="acts">
+          <button type="button" className="btn primary" onClick={backup}>导出备份</button>
+          <label className="btn secondary filePick">从备份恢复<input type="file" accept=".json,application/json" onChange={(e) => { choose(e.target.files[0]); e.target.value = ''; }} /></label>
         </div>
-        {pending && (
-          <div className="confirm" role="alert">
-            <p>备份里有 {pending.counts.books} 本词书、{pending.counts.cards} 个单词、{pending.counts.logs} 条学习记录。恢复会替换现在的全部数据，无法撤销。</p>
-            <div className="row">
-              <button className="danger" onClick={restore}>替换并恢复</button>
-              <button onClick={() => setPending(null)}>取消</button>
-            </div>
-          </div>
-        )}
-        {note && <p role="status">{note}</p>}
+        {note && <p role="status" className="quiet">{note}</p>}
       </section>
-      <p className="muted small-print">词典数据来自 ECDICT（MIT 许可）。复习间隔使用 FSRS-6。</p>
-    </main>
+      <p className="quiet credits">词典数据来自 ECDICT，复习间隔使用 FSRS-6。“画页”的插画来自 Word Atlas（词光），按 CC BY 4.0 使用，有压缩；“山野”的照片来自 Unsplash。<a href={`${import.meta.env.BASE_URL}CREDITS.txt`} target="_blank" rel="noreferrer">完整致谢与许可</a></p>
+      {pending && (
+        <Sheet title="从备份恢复？" onClose={() => setPending(null)}>
+          <p className="quiet">备份里有 {pending.counts.books} 本词书、{pending.counts.cards} 个单词、{pending.counts.logs} 条学习记录。恢复会替换现在的全部数据，无法撤销。</p>
+          <div className="acts"><button type="button" className="btn secondary" onClick={() => setPending(null)}>取消</button><button type="button" className="btn danger" onClick={restore}>替换并恢复</button></div>
+        </Sheet>
+      )}
+    </div>
   );
 }

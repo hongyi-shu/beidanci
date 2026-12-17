@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { decodeText, FIELDS, mergeDuplicates, parseTable, toEntries, wordKey } from '../lib/parse.js';
 import { lookup } from '../lib/dict.js';
 import { importEntries } from '../lib/store.js';
+import Icon, { IconButton } from '../components/Icon.jsx';
 
 /** 用词典补空缺。own 表示释义是用户自己写的，不会被词典覆盖 */
 async function fill(e) {
@@ -21,6 +22,8 @@ export default function Import({ data, go, home, run, reload, saveSettings, book
   const [only, setOnly] = useState(null); // 只看缺释义时，记住当时缺的行，补上后不会突然消失
   const [limit, setLimit] = useState(100);
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [more, setMore] = useState(new Set()); // 窄屏下展开了音标和例句的行
   const [done, setDone] = useState(null);
   const job = useRef(0);
 
@@ -81,7 +84,8 @@ export default function Import({ data, go, home, run, reload, saveSettings, book
 
   if (done) {
     return (
-      <main className="page center">
+      <div className="empty final">
+        <span className="doneIcon"><Icon name="check" size={27} /></span>
         <h1>“{done.book.name}”准备好了</h1>
         <p>
           新增 {done.added + done.shared} 词
@@ -89,83 +93,71 @@ export default function Import({ data, go, home, run, reload, saveSettings, book
           {done.updated > 0 && `，更新 ${done.updated} 词并保留进度`}
           {done.skipped > 0 && `，跳过 ${done.skipped} 个没有释义的词`}。
         </p>
-        <button className="primary" onClick={home}>去学习</button>
-      </main>
+        <button type="button" className="btn primary" onClick={home}>去学习</button>
+      </div>
     );
   }
   return (
-    <main className="page wide">
-      <header className="bar">
-        <button className="link" onClick={() => (books.length ? go('books') : home())}>返回</button><h1>导入单词</h1><span />
-      </header>
-      <section onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); readFile(e.dataTransfer.files[0]); }}>
-        <label htmlFor="src">粘贴单词，每行一个。也可以从 Excel 复制后粘贴，或把文件拖进来。</label>
-        <textarea id="src" rows={table ? 4 : 10} value={text} placeholder={'abandon\ngive up 放弃\nubiquitous [juːˈbɪkwɪtəs] adj. 无处不在的'}
-          onChange={(e) => { setText(e.target.value); open(e.target.value); }} />
-        <label className="file">选择 txt 或 csv 文件
+    <div className="max subpage importPage">
+      <div className="flex subTitle"><h1>导入单词</h1><button type="button" className="minor" onClick={() => (books.length ? go('books') : home())}><Icon name="back" size={15} />返回</button></div>
+      <section className={`block impBox ${dragging ? 'dragging' : ''}`} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); readFile(e.dataTransfer.files[0]); }}>
+        <label className="lineInput">粘贴单词，每行一个。也可以从 Excel 复制后粘贴，或把文件拖进来。
+          <textarea className={table ? 'short' : ''} value={text} placeholder={'abandon\ngive up 放弃\nubiquitous [juːˈbɪkwɪtəs] adj. 无处不在的'} onChange={(e) => { setText(e.target.value); open(e.target.value); }} />
+        </label>
+        <label className="btn secondary compact filePick"><Icon name="file" size={16} />选择 txt 或 csv 文件
           <input type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" onChange={(e) => { readFile(e.target.files[0]); e.target.value = ''; }} />
         </label>
       </section>
 
       {table && (
-        <section>
-          <h2>检查一下</h2>
+        <section className="block impBox">
+          <div className="heading flex"><h2>检查一下</h2></div>
           {table.rows.some((r) => r.filter(Boolean).length > 1) && (
             <div className="columns">
               {table.columns.map((c, i) => (
                 <label key={i}>第 {i + 1} 列
-                  <select value={c} onChange={(e) => mapColumn(i, e.target.value)}>
-                    {Object.entries(FIELDS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-                  </select>
+                  <select value={c} onChange={(e) => mapColumn(i, e.target.value)}>{Object.entries(FIELDS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
                   <small>{table.rows.find((r) => r[i])?.[i]?.slice(0, 24)}</small>
                 </label>
               ))}
             </div>
           )}
-          {!rows ? <p className="muted">正在查词典…</p> : (
+          {!rows ? <p className="quiet">正在查词典…</p> : (
             <>
-              <p>
+              <p className="impCount">
                 可以导入 <b>{ready.length}</b> 词
                 {existing > 0 && `，其中 ${existing} 词已在书里，会保留进度`}
                 {merged > 0 && `，合并了 ${merged} 个重复`}
                 {missing.length > 0 && <>，<b className="warn">{missing.length} 词没有释义，补上才会导入</b></>}。
               </p>
               {(missing.length > 0 || only) && (
-                <label className="check">
-                  <input type="checkbox" checked={!!only} onChange={(e) => setOnly(e.target.checked ? new Set(missing.map((r) => r.i)) : null)} />只看没有释义的
-                </label>
+                <label className="checkLine"><input type="checkbox" checked={!!only} onChange={(e) => setOnly(e.target.checked ? new Set(missing.map((r) => r.i)) : null)} />只看没有释义的</label>
               )}
-              <div className="table"><table>
-                <thead><tr><th>单词</th><th>音标</th><th>释义</th><th>例句</th><th /></tr></thead>
-                <tbody>
-                  {shown.slice(0, limit).map((r) => (
-                    <tr key={r.i} className={r.meaning.trim() ? '' : 'missing'}>
-                      <td><input aria-label="单词" value={r.word} onChange={(e) => update(r.i, { word: e.target.value })} onBlur={() => relookup(r)} /></td>
-                      <td><input aria-label={`${r.word} 的音标`} value={r.phonetic} onChange={(e) => update(r.i, { phonetic: e.target.value })} /></td>
-                      <td><textarea rows={Math.min(3, r.meaning.split('\n').length)} aria-label={`${r.word} 的释义`} value={r.meaning} onChange={(e) => update(r.i, { meaning: e.target.value, own: true })} /></td>
-                      <td><textarea rows={1} aria-label={`${r.word} 的例句`} value={r.example} onChange={(e) => update(r.i, { example: e.target.value })} /></td>
-                      <td><button className="link" aria-label={`不导入 ${r.word}`} onClick={() => setRows((rs) => rs.filter((x) => x.i !== r.i))}>移除</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table></div>
-              {shown.length > limit && <button onClick={() => setLimit(limit + 200)}>再显示一些（还有 {shown.length - limit} 个）</button>}
+              <div className="preRows">
+                {shown.slice(0, limit).map((r) => (
+                  <div key={r.i} className={`prow ${r.meaning.trim() ? '' : 'missing'} ${more.has(r.i) ? 'full' : ''}`}>
+                    <input className="p-word" lang="en" aria-label="单词" value={r.word} onChange={(e) => update(r.i, { word: e.target.value })} onBlur={() => relookup(r)} />
+                    <textarea className="p-mean" rows={Math.min(3, r.meaning.split('\n').length)} aria-label={`${r.word} 的释义`} placeholder="补充释义" value={r.meaning} onChange={(e) => update(r.i, { meaning: e.target.value, own: true })} />
+                    <input className="p-ipa" aria-label={`${r.word} 的音标`} placeholder="音标" value={r.phonetic} onChange={(e) => update(r.i, { phonetic: e.target.value })} />
+                    <textarea className="p-ex" rows={1} aria-label={`${r.word} 的例句`} placeholder="例句" value={r.example} onChange={(e) => update(r.i, { example: e.target.value })} />
+                    <IconButton icon="edit" className="p-more" size={17} label={`${r.word} 的音标和例句`} aria-expanded={more.has(r.i)} onClick={() => setMore((m) => { const n = new Set(m); if (!n.delete(r.i)) n.add(r.i); return n; })} />
+                    <IconButton icon="close" className="p-del" size={17} label={`不导入 ${r.word}`} onClick={() => setRows((rs) => rs.filter((x) => x.i !== r.i))} />
+                  </div>
+                ))}
+              </div>
+              {shown.length > limit && <button type="button" className="btn secondary blockBtn" onClick={() => setLimit(limit + 200)}>再显示一些（还有 {shown.length - limit} 个）</button>}
               <div className="target">
                 <label>放到
-                  <select value={target} onChange={(e) => setTarget(e.target.value)}>
-                    <option value="new">新词书</option>
-                    {books.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                  </select>
+                  <select value={target} onChange={(e) => setTarget(e.target.value)}><option value="new">新词书</option>{books.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
                 </label>
-                {target === 'new' && <label>词书名称<input value={name} placeholder="例如：雅思核心词" onChange={(e) => setName(e.target.value)} /></label>}
-                <button className="primary" disabled={busy || !ready.length || (target === 'new' && !name.trim())} onClick={submit}>
-                  {busy ? '正在导入…' : `导入 ${ready.length} 词`}
-                </button>
+                {target === 'new' && <label>词书名称<input value={name} maxLength={40} placeholder="例如：雅思核心词" onChange={(e) => setName(e.target.value)} /></label>}
+                <button type="button" className="btn primary" disabled={busy || !ready.length || (target === 'new' && !name.trim())} onClick={submit}>{busy ? '正在导入…' : `导入 ${ready.length} 词`}</button>
               </div>
             </>
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

@@ -1,7 +1,14 @@
-/** onState(true/false) 用来显示正在朗读 */
-export function speak(text, accent = 'en-US', onState = () => {}) {
+import { isNative, nativeHush, nativeSpeak } from './native.js';
+
+/** onState(true/false) 用来显示正在朗读；onFail 在读不出来时调用 */
+export function speak(text, accent = 'en-US', onState = () => {}, onFail = () => {}) {
+  if (isNative()) {
+    onState(true);
+    nativeSpeak(text, accent).catch((e) => { console.warn('朗读失败', e); onFail(); }).finally(() => onState(false));
+    return;
+  }
   const synth = window.speechSynthesis;
-  if (!synth) return;
+  if (!synth) { onFail(); return; }
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = accent;
@@ -14,4 +21,4 @@ export function speak(text, accent = 'en-US', onState = () => {}) {
   u.onerror = () => onState(false);
   synth.speak(u);
 }
-export const hush = () => window.speechSynthesis?.cancel();
+export const hush = () => (isNative() ? nativeHush() : window.speechSynthesis?.cancel());

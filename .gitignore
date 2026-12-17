@@ -2,3 +2,5 @@ node_modules/
 dist/
 .claude/
 背单词备份-*.json
+android-signing/
+*.apk

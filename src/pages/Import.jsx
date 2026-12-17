@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { decodeText, FIELDS, mergeDuplicates, parseTable, toEntries, wordKey } from '../lib/parse.js';
 import { lookup } from '../lib/dict.js';
 import { importEntries } from '../lib/store.js';
+import { isNative } from '../lib/native.js';
 import Icon, { IconButton } from '../components/Icon.jsx';
 
 /** 用词典补空缺。own 表示释义是用户自己写的，不会被词典覆盖 */
@@ -106,7 +107,7 @@ export default function Import({ data, go, home, run, reload, saveSettings, book
           <textarea className={table ? 'short' : ''} value={text} placeholder={'abandon\ngive up 放弃\nubiquitous [juːˈbɪkwɪtəs] adj. 无处不在的'} onChange={(e) => { setText(e.target.value); open(e.target.value); }} />
         </label>
         <label className="btn secondary compact filePick"><Icon name="file" size={16} />选择 txt 或 csv 文件
-          <input type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" onChange={(e) => { readFile(e.target.files[0]); e.target.value = ''; }} />
+          <input type="file" accept={isNative() ? undefined : '.txt,.csv,.tsv,text/plain,text/csv'} onChange={(e) => { readFile(e.target.files[0]); e.target.value = ''; }} />
         </label>
       </section>
 

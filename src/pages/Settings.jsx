@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as store from '../lib/store.js';
+import { isNative, saveBackup } from '../lib/native.js';
 import Sheet from '../components/Sheet.jsx';
 import { ThemeGrid } from '../themes/Picker.jsx';
 
@@ -7,6 +8,8 @@ export default function Settings({ data, run, reload, saveSettings, at }) {
   const { settings: s, lastBackup } = data;
   const [pending, setPending] = useState(null);
   const [note, setNote] = useState('');
+  const [credits, setCredits] = useState('');
+  const showCredits = () => run(async () => setCredits(await (await fetch(`${import.meta.env.BASE_URL}CREDITS.txt`)).text()));
   const backupRef = useRef(null);
   useEffect(() => { if (at === 'backup') backupRef.current.scrollIntoView(); }, [at]);
 
@@ -34,10 +37,17 @@ export default function Settings({ data, run, reload, saveSettings, at }) {
     const d = await store.exportBackup();
     const now = new Date(), pad = (n) => String(n).padStart(2, '0');
     const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-    const file = new File([JSON.stringify(d)], `背单词备份-${date}.json`, { type: 'application/json' });
+    const clock = isNative() ? `-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}` : '';
+    const name = `背单词备份-${date}${clock}.json`, text = JSON.stringify(d);
+    const file = new File([text], name, { type: 'application/json' });
     // 手机上用系统的分享面板，可以直接存到“文件”或网盘；不支持时改为下载
     const phone = window.matchMedia('(pointer: coarse)').matches;
-    if (phone && navigator.canShare?.({ files: [file] })) {
+    let done = '备份文件已导出。放到网盘或 U 盘里更保险。';
+    if (isNative()) {
+      const how = await saveBackup(name, text);
+      if (!how) throw new Error('备份没有保存成功，请在分享面板里选一个应用');
+      done = how === 'saved' ? `备份已存到手机的 Documents（文档）文件夹：${name}` : '备份已分享出去。';
+    } else if (phone && navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); }
       catch (e) { if (e.name === 'AbortError') return; throw new Error('没能打开分享面板，请再点一次备份'); }
     } else {
@@ -47,7 +57,7 @@ export default function Settings({ data, run, reload, saveSettings, at }) {
     }
     await store.setMeta('lastBackup', Date.now());
     await reload();
-    setNote('备份文件已导出。放到网盘或 U 盘里更保险。');
+    setNote(done);
   });
   const choose = (file) => file && run(async () => {
     setNote('');
@@ -76,14 +86,15 @@ export default function Settings({ data, run, reload, saveSettings, at }) {
         {select('accent', '口音', [['en-US', '美式'], ['en-GB', '英式']])}
       </section>
       <section className="block" ref={backupRef}><h2>备份</h2>
-        <p className="quiet">词书和学习记录只保存在这台设备的浏览器里，清理浏览器数据会一起删掉。{lastBackup ? `上次备份：${new Date(lastBackup).toLocaleDateString('zh-CN')}。` : '还没有备份过。'}</p>
+        <p className="quiet">{isNative() ? '词书和学习记录只保存在这台手机里，卸载 App 或清除它的数据会一起删掉。' : '词书和学习记录只保存在这台设备的浏览器里，清理浏览器数据会一起删掉。'}{lastBackup ? `上次备份：${new Date(lastBackup).toLocaleDateString('zh-CN')}。` : '还没有备份过。'}</p>
         <div className="acts">
           <button type="button" className="btn primary" onClick={backup}>导出备份</button>
-          <label className="btn secondary filePick">从备份恢复<input type="file" accept=".json,application/json" onChange={(e) => { choose(e.target.files[0]); e.target.value = ''; }} /></label>
+          <label className="btn secondary filePick">从备份恢复<input type="file" accept={isNative() ? undefined : '.json,application/json'} onChange={(e) => { choose(e.target.files[0]); e.target.value = ''; }} /></label>
         </div>
         {note && <p role="status" className="quiet">{note}</p>}
       </section>
-      <p className="quiet credits">词典数据来自 ECDICT，复习间隔使用 FSRS-6。“画页”的插画来自 Word Atlas（词光），按 CC BY 4.0 使用，有压缩；“山野”的照片来自 Unsplash。<a href={`${import.meta.env.BASE_URL}CREDITS.txt`} target="_blank" rel="noreferrer">完整致谢与许可</a></p>
+      <p className="quiet credits">词典数据来自 ECDICT，复习间隔使用 FSRS-6。“画页”的插画来自 Word Atlas（词光），按 CC BY 4.0 使用，有压缩；“山野”的照片来自 Unsplash。<button type="button" className="textLink" onClick={showCredits}>完整致谢与许可</button></p>
+      {credits && <Sheet title="致谢与许可" onClose={() => setCredits('')}><p className="quiet creditText">{credits}</p></Sheet>}
       {pending && (
         <Sheet title="从备份恢复？" onClose={() => setPending(null)}>
           <p className="quiet">备份里有 {pending.counts.books} 本词书、{pending.counts.cards} 个单词、{pending.counts.logs} 条学习记录。恢复会替换现在的全部数据，无法撤销。</p>

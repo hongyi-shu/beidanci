@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as store from './lib/store.js';
 import { closeGroup, startGroup } from './lib/study.js';
 import { hush, speak } from './lib/speech.js';
+import { isNative, onBackButton, setBars } from './lib/native.js';
 import { UIContext } from './components/ui.js';
 import { MobileNav, TopBar } from './components/Shell.jsx';
 import { themeById } from './themes/index.js';
@@ -23,7 +24,7 @@ export default function App() {
   const [picking, setPicking] = useState(false);
   const [speaking, setSpeaking] = useState(null);
   const [cached] = useState(readLook);
-  const viewRef = useRef(view), content = useRef(null), spoken = useRef(0);
+  const viewRef = useRef(view), content = useRef(null), spoken = useRef(0), mute = useRef(false);
   viewRef.current = view;
   // 设置改动立即生效，写库排队进行：连续快速点击时以最后一次为准
   const settings = useRef(store.DEFAULT_SETTINGS), writing = useRef(Promise.resolve());
@@ -68,6 +69,7 @@ export default function App() {
     document.documentElement.style.background = color;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', color);
     if (data) writeLook({ theme: theme.id, night, color });
+    if (isNative()) setBars(color).catch(() => {});
   }, [theme, night, !data]);
 
   const saveSettings = useCallback((patch) => {
@@ -86,7 +88,10 @@ export default function App() {
   const home = async () => { await run(reload); go('home'); };
   const say = useCallback((word) => {
     const n = ++spoken.current;
-    speak(word, settings.current.accent, (on) => { if (n === spoken.current) setSpeaking(on ? word : null); });
+    speak(word, settings.current.accent, (on) => { if (n === spoken.current) setSpeaking(on ? word : null); }, () => {
+      if (!mute.current) setNote(isNative() ? '没能朗读。请在手机设置里搜“文字转语音”，安装英语语音' : '这个浏览器不支持朗读');
+      mute.current = true; // 只提醒一次
+    });
   }, []);
   // 先写入数据库，成功后才更新界面
   const apply = (change) => run(async () => {
@@ -114,6 +119,20 @@ export default function App() {
     await store.commit({ cards: closeGroup(data.session, data.cards), session: null });
     await home();
   });
+  // 安卓返回键：先关弹窗，再回上一级，在首页则退到后台
+  const back = useRef(null);
+  back.current = () => {
+    const dialog = [...document.querySelectorAll('dialog[open]')].pop();
+    if (dialog) { dialog.dispatchEvent(new Event('cancel', { cancelable: true })); return true; }
+    if (view.name === 'home') return false;
+    if (['words', 'import'].includes(view.name)) go('books'); else home();
+    return true;
+  };
+  useEffect(() => {
+    if (!isNative()) return undefined;
+    const off = onBackButton(() => back.current());
+    return () => { off.then((f) => f()); };
+  }, []);
   const favorites = useMemo(() => new Set(data?.favorites), [data?.favorites]);
   const toggleFavorite = (id) => run(async () => {
     const on = !favorites.has(id);

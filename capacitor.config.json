@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.hongyishu.beidanci",
+  "appName": "背单词",
+  "webDir": "dist",
+  "backgroundColor": "#faf8f1",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" }
+  }
+}
